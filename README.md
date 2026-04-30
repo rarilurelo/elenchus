@@ -84,6 +84,16 @@ inquiry → using-git-worktrees → execution-planning → delegated-execution �
 | `using-git-worktrees` | 隔離されたワークスペースのセットアップ |
 | `closing-the-branch` | ブランチ完了ワークフロー |
 
+## Codex 版
+
+Codex を main session として使う場合は、Codex 用のスキル群と Custom Agent が同梱されています。詳細は [README.codex.md](README.codex.md) を参照してください。
+
+- 配置: `skills/maieutics-*/`, `.codex/agents/maieutics_*.toml`, `.codex/config.toml`, `.maieutics/lenses.json`, `AGENTS.md` (Codex-only scope)
+- インストール: `scripts/install.sh` のみ (repo-local install, `--dry-run` あり)
+- failure policy: 必須 Custom Agent 失敗時は user に escalate (auto fallback なし)
+- Codex plugin packaging は今回の pass では drop (Q14; 将来再検討の余地あり)
+- 詳細: [README.codex.md](README.codex.md)
+
 ## ライセンス
 
 MIT License — 詳細は [LICENSE](LICENSE) を参照。
