@@ -1,6 +1,6 @@
 # Migration notes: Claude Code Maieutics → Codex main session
 
-> このノートは Codex 版 draft (`the upstream codex-port draft`) からの移植過程で発生した差分・差し戻しを記録します。実装本体は本リポジトリ root の `skills/`, `.codex/`, `AGENTS.md`, `scripts/`, `.maieutics/lenses.json` を参照してください。
+> このノートは Codex 版 draft (upstream の codex-port draft) からの移植過程で発生した差分・差し戻しを記録します。実装本体は本リポジトリ root の `skills/`, `.codex/`, `AGENTS.md`, `scripts/`, `.maieutics/lenses.json` を参照してください。
 
 ## 0. 本リポジトリ取り込みでの主な変更 (codex-port draft からの差分)
 

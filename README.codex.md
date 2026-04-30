@@ -38,7 +38,7 @@ AGENTS.md                          Codex セッション向け運用ルール (C
 scripts/install.sh                 repo-local に skill / agent をコピーする safeguards 付きインストーラ
 scripts/validate.sh                依存追加なしの静的検証スクリプト
 docs/schemas/lenses.v2.schema.json lenses v2 schema (validate.sh が optional に利用)
-MIGRATION_NOTES.md                 Codex 版 draft (`the upstream codex-port draft`) からの移植メモ
+MIGRATION_NOTES.md                 Codex 版 draft (upstream codex-port draft) からの移植メモ
 ```
 
 > Note: `.agents/skills/maieutics*` は **installer が target repo 側で生成するもの** です。本リポジトリは `skills/maieutics*` のみを source-of-truth として保持します。

@@ -38,7 +38,7 @@ AGENTS.md                          Operating rules for Codex sessions (Codex-onl
 scripts/install.sh                 Safeguarded repo-local installer for skills / agents
 scripts/validate.sh                Dependency-free static validation script
 docs/schemas/lenses.v2.schema.json lenses v2 schema (used optionally by validate.sh)
-MIGRATION_NOTES.md                 Notes on porting from the Codex draft (`the upstream codex-port draft`)
+MIGRATION_NOTES.md                 Notes on porting from the Codex draft (the upstream codex-port draft)
 ```
 
 > Note: `.agents/skills/maieutics*` is generated **inside the target repo by the installer** — it is not tracked in this source repository. The source-of-truth lives at `skills/maieutics*`.
