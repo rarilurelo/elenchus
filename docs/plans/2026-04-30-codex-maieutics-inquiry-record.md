@@ -45,6 +45,9 @@
 
 - 同じリポジトリ `maieutics` に Claude Code 版と並列で Codex 版を共存させる
 - 共通化は強制しない (既存 Claude 版の skills には触れない、または最小限の影響に留める)
+- ~~Codex plugin manifest (`.codex-plugin/plugin.json`) の `"version"` は `0.1.0`~~ (Q13=2; **superseded by Q14: Codex plugin 同梱せず**)
+- Q14 (Plan Review Round 8): **Codex plugin packaging を今回の pass では drop**。`scripts/install.sh` のみを Codex の install 経路とする。`.codex-plugin/`, `examples/marketplace.json` は同梱しない。Claude plugin (`.claude-plugin/plugin.json`) は untouched で維持。
+- 配布は `scripts/install.sh` 経由の repo-local install のみ (Q2=b の「plugin は補助」は Q14 で「同梱せず」に改訂)。Codex plugin packaging は将来再検討の余地あり (今回は drop)。
 
 ---
 
@@ -70,15 +73,16 @@
 - Codex draft の `skills/` と `.agents/skills/` は内容完全一致の二重ツリー
   - Source: repo-evidence (architecture lens が `diff -qr` で確認)
   - Last Updated: 2026-04-30
+- Codex draft は full rewrite の対象ではなく、出発点として採用し、ユーザー承認済み方針に合わせて適合・取り込みする (Round 11 で Working から promote)
+  - Source: raw user input + Round 1 confirmed implementation scope
+  - Last Updated: 2026-04-30
+- Codex版は Codex CLI + Custom Agents 経由で動き、Claude Code の `Skill` ツールには依存しない (Round 11 で Working から promote)
+  - Source: repo-evidence + user-answer Q7 (strict Custom Agent failure policy)
+  - Last Updated: 2026-04-30
 
 ### Working Assumptions
 
-- Codex draft は full rewrite の対象ではなく、出発点として採用 (適合 + 取り込み)
-  - Source: user-prompt
-  - Last Updated: 2026-04-30
-- Codex版は Codex CLI + Custom Agents 経由で動き、Claude Code の `Skill` ツールには依存しない
-  - Source: repo-evidence
-  - Last Updated: 2026-04-30
+- (none remaining)
 
 ### Invalidated Assumptions
 
@@ -196,7 +200,8 @@
 **Assumption Updates**
 - Confirmed (added this round):
   - Codex 実装は repo root に side-by-side 配置 (Source: user-answer Q1)
-  - 配布の主は `scripts/install.sh` 経由の repo-local install、plugin packaging は補助 (Source: user-answer Q2)
+  - ~~配布の主は `scripts/install.sh` 経由の repo-local install、plugin packaging は補助 (Source: user-answer Q2)~~ — superseded by Q14
+  - Codex 版の install 経路は `scripts/install.sh` のみ。Codex plugin packaging は今回 drop (Source: user-answer Q2 + Q14, Last Updated: 2026-04-30)
   - Done = import/adapt + docs + 静的検証 (JSON/TOML/links/scripts validation) (Source: user-answer Q3)
   - `.agents/skills/` は commit せず installer が生成 (Source: user-answer Q4)
   - Root `.maieutics/lenses.json` を v2 schema で新設 (Source: user-answer Q5)

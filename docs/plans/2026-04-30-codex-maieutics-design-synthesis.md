@@ -30,7 +30,7 @@ Claude Code 版 maieutics と並列に、Codex を main session とする maieut
 
 1. Codex 版 maieutics スキル群を Claude 版と並列に repo に配置する (Codex CLI + Custom Agents で完結するワークフロー)
 2. 既存 Claude 版を破壊しない / 最小影響に留める (副作用は top README, root `.maieutics/lenses.json` 新設、`.gitignore` 更新の 3 箇所のみ)
-3. `scripts/install.sh` を first-class repo-local install path として整備 (safeguards 付き)
+3. `scripts/install.sh` を Codex の **唯一の install path** として整備 (safeguards 付き; Q14 で plugin packaging は drop された)
 4. Strict Custom Agent failure policy を保持 (失敗 → user escalate、auto fallback なし)
 5. Bilingual (日英) ドキュメント整備
 6. 静的検証を documented commands (`scripts/validate.sh`) として整備
@@ -43,18 +43,19 @@ Claude Code 版 maieutics と並列に、Codex を main session とする maieut
 4. `AGENTS.maieutics.md` sidecar 形態の提供 (root `AGENTS.md` で完結)
 5. `.agents/skills/` mirror の commit (installer が生成)
 6. `CHECKSUMS.sha256` integrity manifest の維持
+7. **Codex plugin packaging** (`.codex-plugin/plugin.json`, `examples/marketplace.json`) — Q14 (Plan Review Round 8) で drop。`scripts/install.sh` 単独経路に集中。将来必要なら別 inquiry で復活させる。
 
 ## Chosen Approach
 
-**Approach B: 層別ボトムアップ** (9 層を順次積み上げ、各層で完結 + 検証)
+**Approach B: 層別ボトムアップ** (Q14 後は 8 層に縮小; 各層で完結 + 検証)
 
 層構成:
 1. `.gitignore` 更新 (`.agents/` 追加)
 2. Lenses 層 (`.maieutics/lenses.json` v2 + `skills/maieutics/references/lenses.default.json` v2)
 3. Codex Custom Agents 層 (`.codex/config.toml` + `.codex/agents/maieutics_*.toml` × 7)
 4. Codex Skills 層 (`skills/maieutics*/` × 8 + `skills/maieutics/references/`)
-5. Plugin manifest 層 (`.codex-plugin/plugin.json`)
-6. Orientation 層 (root `AGENTS.md` 新設 + `examples/marketplace.json`)
+5. ~~Plugin manifest 層~~ — **Q14 で drop**
+6. Orientation 層 (root `AGENTS.md` 新設; `examples/marketplace.json` も Q14 で drop)
 7. Documentation 層 (top `README.md` / `README.en.md` の dual 化、`README.codex.md` / `README.codex.en.md` 新設、`MIGRATION_NOTES.md` 配置)
 8. Installer 層 (`scripts/install.sh` safeguards 付き)
 9. 静的検証層 (`scripts/validate.sh` + ドキュメント記載)
@@ -87,8 +88,6 @@ Option B を採用。理由:
 ```
 maieutics/
 ├── .claude-plugin/                       # 既存 untouched (Claude plugin manifest)
-│   └── plugin.json
-├── .codex-plugin/                        # 新規 (Codex plugin manifest)
 │   └── plugin.json
 ├── .codex/                               # 新規 (commit する; ignore しない)
 │   ├── config.toml                       # [agents] max_threads=6, max_depth=1
@@ -130,8 +129,6 @@ maieutics/
 │   │   │       ├── plan-review-record-template.md
 │   │   │       ├── implementation-review-record-template.md
 │   │   │       └── feedback-record-template.md
-│   │   └── agents/
-│   │       └── openai.yaml               # plugin display metadata
 │   ├── maieutics-inquiry/                # 新規
 │   ├── maieutics-execution-planning/     # 新規
 │   ├── maieutics-delegated-execution/    # 新規
@@ -142,8 +139,6 @@ maieutics/
 ├── scripts/                              # 新規
 │   ├── install.sh                        # safeguards 付き repo-local installer
 │   └── validate.sh                       # 静的検証集約スクリプト
-├── examples/                             # 新規
-│   └── marketplace.json                  # local Codex plugin marketplace 例
 ├── AGENTS.md                             # 新規 (Codex-only スコープ)
 ├── README.md                             # 既存に Codex section 追記 (dual)
 ├── README.en.md                          # 既存に Codex section 追記 (dual)
@@ -159,7 +154,7 @@ maieutics/
 a) **共有点は root `.maieutics/lenses.json` のみ** (v2 schema)
 b) **Codex skills の references は `skills/maieutics/references/` に集約** (各 stage skill から `../maieutics/references/...` で参照)
 c) **delegation 経路は両者で完全に独立** — Codex は内部 SubAgent (Custom Agent)、Claude は `codex exec` subprocess
-d) **Plugin manifest 二系統で互いに参照しない** (`.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`)
+d) **Codex plugin packaging は drop** (Q14)。Claude plugin manifest (`.claude-plugin/plugin.json`) は untouched で維持。Codex の install 経路は `scripts/install.sh` のみ。
 e) **AGENTS.md は Codex-only** (Claude には既存の SessionStart hook 経由で `maieutics-orientation` が inject されるので不要)
 
 ### .gitignore 変更
@@ -307,9 +302,9 @@ Claude 版同等戦略:
 
 | 検証種別 | 対象 | 方法 |
 |---|---|---|
-| JSON parse | `.maieutics/lenses.json`, `.codex-plugin/plugin.json`, `examples/marketplace.json`, `skills/maieutics/references/lenses.default.json` | `python3 -m json.tool` |
+| JSON parse | `.maieutics/lenses.json`, `skills/maieutics/references/lenses.default.json` | `python3 -m json.tool` (Q14 で `.codex-plugin/plugin.json` と `examples/marketplace.json` は drop) |
 | TOML parse | `.codex/config.toml`, `.codex/agents/maieutics_*.toml` | `python3 -c "import tomllib; tomllib.load(open(p, 'rb'))"` |
-| YAML parse | `skills/maieutics/agents/openai.yaml` | `python3 -c "import yaml; yaml.safe_load(open(p))"` |
+| ~~YAML basic structure check~~ | `skills/maieutics/agents/openai.yaml` | **Q14 で drop** (openai.yaml は plugin display metadata で plugin packaging とともに drop された) |
 | Markdown 相対 link 整合 | 各 `SKILL.md` から `../maieutics/references/...` への参照 | カスタム小スクリプト |
 | Bash syntax check | `scripts/install.sh`, `scripts/validate.sh` | `bash -n` |
 | Bash dry-run | `scripts/install.sh --dry-run` | 一時ディレクトリ target でコピー対象表示 |
@@ -346,7 +341,7 @@ Claude 版同等戦略:
 - `maieutics_task_implementer` の SKILL.md / TOML 内に **Claude-equivalent 禁則** 明示: 依存 install 禁止 / remote git (push/fetch/pull) 禁止 / worktree 外作業禁止 (Q10=1)
 - `scripts/install.sh` は `--dry-run` / 上書き発生時の対話確認 / `--yes` 非対話モード明示をサポート (Q11=1)
 - Installer は `.codex/config.toml`, `.maieutics/lenses.json`, `AGENTS.md` を上書きしない
-- Codex plugin manifest の `interface.capabilities` は Read/Write のみ
+- ~~Codex plugin manifest の `interface.capabilities` は Read/Write のみ~~ — Q14 で plugin packaging が drop されたため、この pass では `.codex-plugin/plugin.json` 自体を作らず、関連 capabilities 検証も対象外
 - 静的検証に secret 検査は含めない (Q10=1 の境界、Q10 で「より厳格」option=3 は選ばれず)
 
 ### Maintainability / Operations
@@ -369,7 +364,7 @@ Claude 版同等戦略:
 
 ### Architecture / Integration
 - Codex source は repo root に side-by-side 配置 (Q1=a)
-- `.codex-plugin/`, `.codex/`, `skills/maieutics-*`, `scripts/`, `examples/`, root `AGENTS.md` を root 直下に置く (Q1=a)
+- `.codex/`, `skills/maieutics-*`, `scripts/`, root `AGENTS.md` を root 直下に置く (Q1=a; `.codex-plugin/` と `examples/` は Q14 で drop)
 - `.maieutics/lenses.json` (root) は v2 schema (Q5=c)
 - Codex bundled `skills/maieutics/references/lenses.default.json` も v2 schema (F3=1)
 - 共有 references は `skills/maieutics/references/` に集約 (各 stage skill は `../maieutics/references/...` で参照)
@@ -390,6 +385,7 @@ Claude 版同等戦略:
 - ただし lens 内容を Codex 版で更新した場合、Claude 振る舞いも自動的に変わる
 - 受容: ユーザーが Q5=c で明示選択
 
-### Open: Plugin manifest の version 番号
-- Codex draft は `"version": "0.2.0"`
-- 取り込み時にどう扱うか (そのまま / リセット / 新採番) は execution-planning で決定
+### Superseded: Plugin manifest の version 番号
+- ~~Q13 (Round 3): `0.1.0` (このリポジトリ landing 初版にリセット)~~
+- **Q14 (Round 8) で superseded: Codex plugin packaging を drop したため、`.codex-plugin/plugin.json` 自体を作らない。version 議論は moot。**
+- 将来 Codex plugin packaging を再検討する際に Q13 を参照すれば良い。
