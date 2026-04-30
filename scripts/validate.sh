@@ -230,6 +230,12 @@ PYEOF
 if git rev-parse --git-dir >/dev/null 2>&1; then
   while IFS= read -r mdfile; do
     [[ -f "$mdfile" ]] || continue
+    # Skip docs/plans/*.md: these contain illustrative quoted links (e.g. README.md
+    # contents being prepared) that resolve relative to the future README locations,
+    # not to docs/plans/. The plans are meta-documents, not navigable docs.
+    case "$mdfile" in
+      docs/plans/*.md) log_skip "links $mdfile (plan/review meta-document)"; continue;;
+    esac
     out=$(md_link_check "$mdfile" 2>&1) || true
     if [[ -z "$out" ]]; then
       log_ok "links $mdfile"
@@ -337,14 +343,23 @@ if [[ -x scripts/install.sh ]]; then
 fi
 
 # 10. README.codex.* and AGENTS.md document the manual AGENTS.md merge step (R2 fix from Round 4)
+# bash 3.2 (macOS default) lacks associative array support, so use parallel arrays + case.
 echo "== Manual AGENTS.md merge guidance =="
-declare -A MERGE_PATTERNS=(
-  ["README.codex.md"]="AGENTS\\.md.*merge|AGENTS\\.md.*手動.*マージ|AGENTS\\.md.*マージ"
-  ["README.codex.en.md"]="merge.*AGENTS\\.md|AGENTS\\.md.*manually|manual.*merge.*AGENTS"
-)
-for f in "${!MERGE_PATTERNS[@]}"; do
+MERGE_FILES=("README.codex.md" "README.codex.en.md")
+for f in "${MERGE_FILES[@]}"; do
+  case "$f" in
+    "README.codex.md")
+      pattern="AGENTS\\.md.*merge|AGENTS\\.md.*手動.*マージ|AGENTS\\.md.*マージ"
+      ;;
+    "README.codex.en.md")
+      pattern="merge.*AGENTS\\.md|AGENTS\\.md.*manually|manual.*merge.*AGENTS"
+      ;;
+    *)
+      pattern=""
+      ;;
+  esac
   [[ -f "$f" ]] || { log_fail "missing $f"; continue; }
-  if grep -qiE "${MERGE_PATTERNS[$f]}" "$f"; then
+  if grep -qiE "$pattern" "$f"; then
     log_ok "manual merge guidance in $f"
   else
     log_fail "$f does not document the manual AGENTS.md merge step (R2)"
