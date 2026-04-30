@@ -84,6 +84,16 @@ Create `.maieutics/lenses.json` in your project root to customize lenses, displa
 | `using-git-worktrees` | Isolated workspace setup |
 | `closing-the-branch` | Branch completion workflow |
 
+## Codex Edition
+
+If you use Codex as the main session, this repository also ships Codex-specific skills and Custom Agents. See [README.codex.en.md](README.codex.en.md) for details.
+
+- Layout: `skills/maieutics-*/`, `.codex/agents/maieutics_*.toml`, `.codex/config.toml`, `.maieutics/lenses.json`, `AGENTS.md` (Codex-only scope)
+- Install: `scripts/install.sh` only (repo-local install with `--dry-run` available)
+- Failure policy: required Custom Agent failures escalate to the user (no auto fallback)
+- Codex plugin packaging is intentionally dropped in this pass (Q14; revisitable later)
+- Details: [README.codex.en.md](README.codex.en.md)
+
 ## License
 
 MIT License — see [LICENSE](LICENSE) for details.
