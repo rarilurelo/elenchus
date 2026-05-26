@@ -2,6 +2,10 @@
 
 **Date:** [YYYY-MM-DD]  
 **Topic Slug:** [topic-slug]  
+**Base Repo Root:** [absolute path to original repo root]  
+**Worktree Root:** [absolute path to verified Maieutics worktree root]  
+**Branch:** [maieutics/YYYYMMDD-topic-slug]  
+**Artifact Root:** [absolute path to docs/plans directory in Worktree Root]  
 **Lenses Config:** [.maieutics/lenses.json or bundled default]  
 **Delegation Mode:** Codex native custom agents only; failed agents escalate to user  
 **Status:** [questioning | ready-for-design | superseded]
@@ -52,11 +56,21 @@
 
 **Lenses Run:** [product, architecture, ux, security, maintainability]
 
+**Artifact Preflight**
+- Worktree Root Verified: [yes/no]
+- Inquiry Record Exists At Expected Path: [yes/no; absolute path]
+- Current Branch Verified: [yes/no; branch]
+
 **Lens Summaries**
 - **product**
   - Explored Areas: [What repo areas were inspected]
   - Known Constraints: [Facts established from answers or evidence]
   - Unresolved Areas: [Still-open, meaningful gaps]
+
+**Lens Execution Ledger**
+| Lens | Agent | Status | Inquiry Record Read | Artifact Path Used | Notes |
+|---|---|---|---|---|---|
+| product | maieutics_lens_questioner | [needs-user-input / meaningful-questions-exhausted / failed] | [yes/no] | [absolute path] | [agent id, retry info, blocker] |
 
 **Generated Questions (Raw + supplement)**
 1. _Raw:_ [Original question text]
@@ -109,6 +123,9 @@
 ## Ready for Design When
 
 - [ ] All active lenses have reached `meaningful-questions-exhausted`
+- [ ] The Lens Execution Ledger has one successful `meaningful-questions-exhausted` entry for every active lens after the latest user answer
+- [ ] No active lens has a remaining `needs-user-input`, failed, timed-out, malformed, or unreadable-artifact result
+- [ ] The Inquiry Record path used by every lens matches the verified Worktree Root
 - [ ] Goals and non-goals are clear
 - [ ] Major constraints are explicit
 - [ ] Blocking ambiguities are resolved or explicitly accepted
